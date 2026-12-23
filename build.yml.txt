@@ -1,0 +1,16 @@
+name: build
+on: workflow_dispatch
+jobs:
+  win:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -r requirements.txt
+      - run: python -m tests.test_core
+      - run: pyinstaller --noconfirm --windowed --name DialogueProcessor --collect-all pyannote --collect-all lightning_fabric --collect-all speechbrain --collect-all asteroid_filterbanks --collect-all imageio_ffmpeg main.py
+      - run: choco install innosetup -y
+      - run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss'
+      - uses: actions/upload-artifact@v4
+        with: {name: setup, path: output/}
